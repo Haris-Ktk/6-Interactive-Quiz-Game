@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Level Quiz Game</title>
+   <!-- Favicon -->
+  <link rel="icon" type="image/png" href="puzzle.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quiz-container {
+      background: #fff;
+      width: 90%;
+      max-width: 600px;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .question {
+      font-size: 22px;
+      margin: 20px 0;
+      font-weight: 500;
+      color: #444;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #f1f1f1;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #4facfe;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .btn.correct { background: #4caf50; color: #fff; }
+    .btn.wrong { background: #e74c3c; color: #fff; }
+
+    #next-btn {
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #00c6ff;
+      color: #fff;
+      cursor: pointer;
+      display: none;
+    }
+
+    #next-btn:hover {
+      background: #0072ff;
+    }
+
+    .level {
+      margin: 15px 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #0072ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Game</h1>
+    <div class="level" id="level">Level 1</div>
+    <div class="question" id="question">Question text</div>
+    <div class="answers" id="answer-buttons"></div>
+    <button id="next-btn">Next</button>
+  </div>
+
+  <script>
+    const levels = [
+      {
+        name: "Level 1",
+        questions: [
+          { question: "What is the capital of France?", answers: [
+            { text: "Paris", correct: true },
+            { text: "Berlin", correct: false },
+            { text: "Rome", correct: false },
+            { text: "Madrid", correct: false },
+          ]},
+          { question: "Which planet is known as the Red Planet?", answers: [
+            { text: "Mars", correct: true },
+            { text: "Earth", correct: false },
+            { text: "Venus", correct: false },
+            { text: "Jupiter", correct: false },
+          ]},
+        ]
+      },
+      {
+        name: "Level 2",
+        questions: [
+          { question: "Which is the largest mammal?", answers: [
+            { text: "Elephant", correct: false },
+            { text: "Blue Whale", correct: true },
+            { text: "Giraffe", correct: false },
+            { text: "Shark", correct: false },
+          ]},
+          { question: "Which is the smallest prime number?", answers: [
+            { text: "1", correct: false },
+            { text: "2", correct: true },
+            { text: "3", correct: false },
+            { text: "5", correct: false },
+          ]},
+        ]
+      },
+      {
+        name: "Level 3",
+        questions: [
+          { question: "Who developed the theory of relativity?", answers: [
+            { text: "Newton", correct: false },
+            { text: "Einstein", correct: true },
+            { text: "Tesla", correct: false },
+            { text: "Edison", correct: false },
+          ]},
+          { question: "Which gas do plants absorb from the atmosphere?", answers: [
+            { text: "Oxygen", correct: false },
+            { text: "Carbon Dioxide", correct: true },
+            { text: "Nitrogen", correct: false },
+            { text: "Hydrogen", correct: false },
+          ]},
+        ]
+      }
+    ];
+
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const levelText = document.getElementById("level");
+
+    let currentLevel = 0;
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startGame() {
+      currentLevel = 0;
+      currentQuestionIndex = 0;
+      score = 0;
+      showLevel();
+    }
+
+    function showLevel() {
+      levelText.innerText = levels[currentLevel].name;
+      currentQuestionIndex = 0;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      resetState();
+      let currentQuestion = levels[currentLevel].questions[currentQuestionIndex];
+      questionElement.innerText = currentQuestion.question;
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerText = answer.text;
+        button.classList.add("btn");
+        if (answer.correct) button.dataset.correct = answer.correct;
+        button.addEventListener("click", selectAnswer);
+        answerButtons.appendChild(button);
+      });
+    }
+
+    function resetState() {
+      nextButton.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function selectAnswer(e) {
+      const selectedBtn = e.target;
+      const correct = selectedBtn.dataset.correct === "true";
+      if (correct) {
+        selectedBtn.classList.add("correct");
+        score++;
+      } else {
+        selectedBtn.classList.add("wrong");
+      }
+      Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") button.classList.add("correct");
+        button.disabled = true;
+      });
+      nextButton.style.display = "block";
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < levels[currentLevel].questions.length) {
+        showQuestion();
+      } else {
+        currentLevel++;
+        if (currentLevel < levels.length) {
+          alert(`🎉 Congrats! You cleared ${levels[currentLevel - 1].name}. Moving to ${levels[currentLevel].name}`);
+          showLevel();
+        } else {
+          questionElement.innerText = `🎉 You completed all levels! Final Score: ${score}`;
+          levelText.innerText = "Game Over";
+          resetState();
+          nextButton.innerText = "Play Again";
+          nextButton.style.display = "block";
+        }
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (currentLevel < levels.length && currentQuestionIndex < levels[currentLevel].questions.length) {
+        nextQuestion();
+      } else if (currentLevel >= levels.length) {
+        startGame();
+      }
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
